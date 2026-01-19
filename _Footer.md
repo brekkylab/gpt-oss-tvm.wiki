@@ -1,0 +1,17 @@
+### Links
+- gpt-oss-tvm
+  - [GitHub](https://github.com/brekkylab/gpt-oss-tvm)
+- gpt-oss
+  - [Model Card](https://arxiv.org/abs/2508.10925)
+  - [Blog post](https://openai.com/index/introducing-gpt-oss/)
+  - [GitHub](https://github.com/openai/gpt-oss)
+  - [Huggingface] [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b)
+  - [Huggingface] [gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b)
+- TVM
+  - [Website](https://tvm.apache.org/)
+  - [GitHub](https://github.com/apache/tvm)
+  - [Documents](https://tvm.apache.org/docs/)
+- MLC LLM
+  - [Website](https://llm.mlc.ai/)
+  - [GitHub](https://github.com/mlc-ai/mlc-llm)
+  - [Documents](https://llm.mlc.ai/docs/)
