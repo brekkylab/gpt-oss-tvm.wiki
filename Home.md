@@ -75,19 +75,6 @@ While PyTorch provides excellent flexibility for research and training, **compil
 1.  **Performance Portability:** A **TVM**-compiled model can run efficiently across diverse hardware: NVIDIA GPUs, AMD GPUs, Apple Silicon (Metal), Vulkan-enabled devices, and even CPUs.
 2.  **Memory Efficiency:** **TVM**'s compiler optimizations—operator fusion, memory layout optimization, and kernel scheduling—can reduce memory footprint and bandwidth consumption.
 3.  **Production Readiness:** Compiled models are smaller (no framework overhead), faster (optimized kernels), and more suitable for edge and resource-constrained deployments.
-4.  **Research Bridge:** Understanding how modern architectures map to lower-level compiler representations illuminates both the model design and the compiler infrastructure.
-
-### Strategic Value
-
-Despite these challenges, porting _**gpt-oss**_ to **TVM** is valuable for several reasons:
-
-1.  **Validating Compiler Maturity:** Successfully compiling a modern, complex architecture (MoE + SWA + advanced positional encoding) demonstrates **TVM**'s readiness for production LLM inference.
-
-2.  **Pushing Compiler Boundaries:** The project identifies gaps in **TVM**'s operator library and develops solutions, directly contributing to the ecosystem.
-
-3.  **Enabling Edge Deployment:** A compiled _**gpt-oss**_ model can run on diverse hardware—from datacenter GPUs to consumer devices—without framework dependencies.
-
-4.  **Educational Value:** The project provides a detailed case study of how modern LLM architectures interact with low-level compiler abstractions.
 
 ---
 
