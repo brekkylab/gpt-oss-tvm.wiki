@@ -22,7 +22,7 @@ _**gpt-oss**_ represents OpenAI's effort to provide an open-source, reference im
 
 *   **Advanced Positional Encoding (YaRN RoPE):** _**gpt-oss**_ employs **YaRN (Yet another RoPE for Non-trivial context)**, an advanced variant of Rotary Position Embeddings that improves performance on longer sequences through dynamic interpolation of embedding dimensions.
 
-*   **Efficiency-First Design:** Every component—from tokenization to the final logit computation—is architected for production-scale efficiency. This includes pre-trained sink parameters (attention registers) for superior attention calibration and load-balanced routing strategies to maximize Mixture-of-Experts (MoE) throughput.
+*   **Efficiency-First Design:** Every component—from tokenization to the final logit computation—is architected for production-scale efficiency. This includes pre-trained attention sinks for superior attention calibration and load-balanced routing strategies to maximize Mixture-of-Experts (MoE) throughput.
 
 ---
 
@@ -47,7 +47,7 @@ _**gpt-oss**_ represents OpenAI's effort to provide an open-source, reference im
 *   **Active Research Community:** Continuous improvements and new operator support.
 
 #### Constraints
-*   **Incomplete Operator Coverage:** Some specialized operations (like pre-trained sink token attention) lack native support.
+*   **Incomplete Operator Coverage:** Some specialized operations lack native support.
 *   **Compilation Overhead:** Models must be compiled before inference; the first-run compilation can be slow.
 *   **Learning Curve:** Understanding **TVM**'s multi-layer abstraction requires deeper systems knowledge compared to high-level frameworks.
 
@@ -57,7 +57,7 @@ _**gpt-oss**_ represents OpenAI's effort to provide an open-source, reference im
 
 ### The Integration Challenge
 
-Bringing _**gpt-oss**_ into the **TVM** ecosystem is non-trivial. The model was designed and trained in PyTorch, where every architecture detail—from MoE routing to sink token handling—is supported out of the box. **TVM**, being a compiler-first framework, has a different operational philosophy:
+Bringing _**gpt-oss**_ into the **TVM** ecosystem is non-trivial. The model was designed and trained in PyTorch, where every architecture detail is supported out of the box. **TVM**, being a compiler-first framework, has a different operational philosophy:
 
 *   **PyTorch:** "Define computation dynamically, let the framework figure out execution."
 *   **TVM:** "Explicitly declare computation, let the compiler optimize it for your hardware."
