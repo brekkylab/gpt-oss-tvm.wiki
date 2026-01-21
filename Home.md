@@ -114,8 +114,8 @@ Refer to the **Contribution Guide** to understand how to extend or improve the c
 
 ## Quick Links
 
-*   **[Setup & Installation](Setup-&-Installation)** — Get the environment running in minutes.
-*   **[Design Philosophy](Design-Philosophy)** — Understanding our adaptation strategy.
+*   **[[Setup & Run]]** — Get the environment running in minutes.
+*   **[[Design Philosophy]]** — Understanding our adaptation strategy.
 *   **[Architectural Implementations](Attention-Mechanism)** — Deep dive into each component.
 
 ---
