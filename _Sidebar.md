@@ -14,7 +14,7 @@
     * Gating Network Implementation
     * Comparison with Standard TVM Approaches
 * [[Positional Embeddings|YaRN-RoPE]]
-    * YaRN RoPE Design
+    * YaRN Design
     * Limitations in Existing TVM Implementations
     * Our Improvements
 
