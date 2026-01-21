@@ -1,10 +1,8 @@
 ### Getting Started
 * [[Home]]
-* [[Setup & Installation]]
+* [[Setup & Run]]
 
-### 0. Design Philosophy
-* [[Project Goals|Design-Philosophy]]
-* [[TVM Integration|TVM-Integration]]
+### 0. [[Design Philosophy]]
 
 ### 1. Architectural Implementations
 * [[Attention & Sliding Window|Attention-Mechanism]]
