@@ -71,7 +71,7 @@ with the natural log. This is the form of scale with the sigmoid and LogSumExp f
 
 
 #### Implementation
-We leverage the LSE (log-sum-exp) returned by the attention kernel to implement the virtual sink. The kernel returns LSE in log base 2, so we apply a natural log $\log(2)$ correction factor.
+We leverage the LSE (LogSumExp) returned by the attention kernel to implement the virtual sink. The kernel returns LSE in log base 2, so we apply a natural log $\log(2)$ correction factor.
 ```python
         match forward_to:
             case "prefill":
