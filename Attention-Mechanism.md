@@ -39,7 +39,7 @@ This virtual sink approach cannot be implemented directly with TVM's current pag
 The sink logic in `gpt-oss` can be implemented by using the sigmoid function and LogSumExp.
 
 #### Key Point: use LogSumExp
-Without loss of generality, we can set `S` to a scalar value $s$.  
+Without loss of generality, we focus on a single element of `S` and denote it as a scalar $s$. 
 For a query $Q$, a key $K$, a value $V$, we define
 
 | Denoted by | Definition |
