@@ -46,10 +46,10 @@ From the code of `gpt-oss`, we obtain that
 $$
 \begin{aligned}
 A(Q, K, V; s) &:= \text{softmax}([{Q^T}{K}, s]) \cdot {V} \\
-&=\frac{1}{\displaystyle\sum_{i}{\exp{(a_i)}} + \exp{(s)}} \({\exp{(\mathbf{a})}} \cdot {V} \) \\
-&=\frac{\displaystyle\sum_{i}{\exp{(a_i)}}}{\displaystyle\sum_{i}{\exp{(a_i)}} + \exp{(s)}} \left( \frac{1}{\displaystyle\sum_{i}{\exp{(a_i)}}} \({\exp{(\mathbf{a})}} \cdot {V} \) \right) \\
-&=\frac{\displaystyle\sum_{i}{\exp{(a_i)}}}{\displaystyle\sum_{i}{\exp{(a_i)}} + \exp{(s)}} \left( \text{softmax}({Q^T}{K}) \cdot {V} \right) \\
-&=\frac{\displaystyle\sum_{i}{\exp{(a_i)}}}{\displaystyle\sum_{i}{\exp{(a_i)}} + \exp{(s)}} \left( A(Q, K, V) \right)
+&=\frac{1}{\displaystyle\sum_{i}{\exp(a_i)} + \exp(s)} \({\exp(\mathbf{a})} \cdot {V} \) \\
+&=\frac{\displaystyle\sum_{i}{\exp(a_i)}}{\displaystyle\sum_{i}{\exp(a_i)} + \exp(s)} \left( \frac{1}{\displaystyle\sum_{i}{\exp(a_i)}} \({\exp(\mathbf{a})} \cdot {V} \) \right) \\
+&=\frac{\displaystyle\sum_{i}{\exp(a_i)}}{\displaystyle\sum_{i}{\exp(a_i)} + \exp(s)} \left( \text{softmax}({Q^T}{K}) \cdot {V} \right) \\
+&=\frac{\displaystyle\sum_{i}{\exp(a_i)}}{\displaystyle\sum_{i}{\exp(a_i)} + \exp(s)} \left( A(Q, K, V) \right)
 \end{aligned}
 $$
 
@@ -60,9 +60,9 @@ Furthermore, we can derive some useful form of the scale for implementation:
 
 $$
 \begin{aligned}
-\frac{\displaystyle\sum_{i}{\exp{(a_i)}}}{\displaystyle\sum_{i}{\exp{(a_i)}} + \exp{(s)}} &= \frac{1}{ 1 + \frac{\exp{(s)}}{\displaystyle\sum_{i}{\exp{(a_i)}}} } \\
-&= \frac{1}{ 1 + \exp{ \left( \log{(\exp{(s)})} - \log{({\displaystyle\sum_{i}{\exp{(a_i)}}})} \right) } } \\
-&= \text{sigmoid} \left( \log{({\displaystyle\sum_{i}{\exp{(a_i)}}})} - \log{(\exp{(s)})} \right)  \\
+\frac{\displaystyle\sum_{i}{\exp(a_i)}}{\displaystyle\sum_{i}{\exp(a_i)} + \exp{(s)}} &= \frac{1}{ 1 + \frac{\exp(s)}{\displaystyle\sum_{i}{\exp(a_i)}} } \\
+&= \frac{1}{ 1 + \exp{ \left( \log(\exp(s)) - \log({\displaystyle\sum_{i}{\exp(a_i)}}) \right) } } \\
+&= \text{sigmoid} \left( \log({\displaystyle\sum_{i}{\exp(a_i)}}) - \log(\exp(s)) \right)  \\
 \end{aligned}
 $$
 
