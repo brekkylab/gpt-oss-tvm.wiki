@@ -1,0 +1,96 @@
+# Attention & Sliding Window
+## TVM Native Attention Structure
+## Per-layer Sliding Window (SWA)
+## Sink Token Workaround (LSE + Sigmoid)
+
+### Background / Problem
+
+#### What is Attention Sink?
+
+**Attention sink** is a phenomenon where autoregressive LLMs allocate disproportionately high attention scores to initial tokens, regardless of their semantic relevance.
+
+This occurs due to the softmax function in attention computation, which requires all attention scores to sum to 1. When many tokens are not strongly relevant to the current context, the model still needs to distribute attention somewhere. In [this paper](https://arxiv.org/abs/2309.17453), the initial tokens, being globally visible from any position in the sequence, serve as a "**sink**" to absorb this excess attention, effectively increasing the denominator in the softmax calculation.
+
+The paper also demonstrates that explicitly adding a dedicated sink token during training leads to more stable performance. Instead of relying on the naturally occurring initial tokens (like BOS or the first word) to absorb excess attention, the model can be trained with a learnable placeholder token specifically designed to serve as an attention sink. This approach stabilizes the attention distribution and improves streaming inference quality, as the model learns to consistently dump irrelevant attention to this dedicated token rather than repurposing semantically meaningful initial tokens.
+
+Reference: Xiao, G., Tian, Y., Chen, B., Han, S., & Lewis, M. (2024). [Efficient Streaming Language Models with Attention Sinks](https://arxiv.org/abs/2309.17453). *ICLR 2024*.
+
+#### Attention Sink in `gpt-oss` vs TVM/MLC-LLM
+
+`gpt-oss` implements attention sink with a **learnable sink parameter** `S`:
+```python
+QK = torch.einsum("qhmd,khmd->hmqk", Q, K)
+QK = torch.cat([QK, S], dim=-1)  # Append learnable sink S to attention logits
+W = torch.softmax(QK, dim=-1)     # S participates in softmax denominator
+W = W[..., :-1]                   # Remove S from weights before matmul with V
+attn = torch.einsum("hmqk,khmd->qhmd", W, V)
+```
+TVM/MLC-LLM implements attention sink by **preserving the first N tokens** in KV cache:
+```c++
+int32_t offset = i < block.sink_length 
+    ? i 
+    : i - block.sink_length + block.sliding_window_offset;
+```
+The key difference:
+- **gpt-oss**: Virtual sink - a learnable parameter concatenated to attention logits to increase the softmax denominator, then discarded before value projection
+- **TVM/MLC-LLM**: Positional sink - actual tokens stored in KV cache as fixed anchors
+
+This virtual sink approach cannot be implemented directly with TVM's current paged KV cache structure, which only supports preserving physical token positions.
+
+### Our Approach
+
+#### Key Point: use LogSumExp
+Without loss of generality, we can set `S` to a scalar value $s$.
+From the code of `gpt-oss`, we obtain that
+
+$$
+\begin{aligned}
+A(Q, K, V; s) &:= \text{softmax}([{Q^T}{K}, s]) \cdot {V} \\
+&=\frac{1}{\displaystyle\sum_{i}{\exp{(a_i)}} + \exp{(s)}} \({\exp{(\mathbf{a})}} \cdot {V} \) \\
+&=\frac{\displaystyle\sum_{i}{\exp{(a_i)}}}{\displaystyle\sum_{i}{\exp{(a_i)}} + \exp{(s)}} \left( \frac{1}{\displaystyle\sum_{i}{\exp{(a_i)}}} \({\exp{(\mathbf{a})}} \cdot {V} \) \right) \\
+&=\frac{\displaystyle\sum_{i}{\exp{(a_i)}}}{\displaystyle\sum_{i}{\exp{(a_i)}} + \exp{(s)}} \left( \text{softmax}({Q^T}{K}) \cdot {V} \right) \\
+&=\frac{\displaystyle\sum_{i}{\exp{(a_i)}}}{\displaystyle\sum_{i}{\exp{(a_i)}} + \exp{(s)}} \left( A(Q, K, V) \right)
+\end{aligned}
+$$
+
+for $\mathbf{a} = {{Q^T}{K}}$, Attention functions $A(Q, K, V; s)$ and $A(Q, K, V)$ (with omitted some scales).
+
+Furthermore, we can derive some useful form of the scale for implementation:
+
+
+$$
+\begin{aligned}
+\frac{\displaystyle\sum_{i}{\exp{(a_i)}}}{\displaystyle\sum_{i}{\exp{(a_i)}} + \exp{(s)}} &= \frac{1}{ 1 + \frac{\exp{(s)}}{\displaystyle\sum_{i}{\exp{(a_i)}}} } \\
+&= \frac{1}{ 1 + \exp{ \left( \log{(\exp{(s)})} - \log{({\displaystyle\sum_{i}{\exp{(a_i)}}})} \right) } } \\
+&= \text{sigmoid} \left( \log{({\displaystyle\sum_{i}{\exp{(a_i)}}})} - \log{(\exp{(s)})} \right)  \\
+\end{aligned}
+$$
+
+
+with the natural log. This is the form of scale with the sigmoid and LogSumExp functions.
+
+
+#### Implementation
+We leverage the LSE (log-sum-exp) returned by the attention kernel to implement the virtual sink. The kernel returns LSE in log base 2, so we apply a natural log $\log(2)$ correction factor.
+```python
+        match forward_to:
+            case "prefill":
+                attention, lse_qk = paged_kv_cache.self_attention(self.layer_idx, q=q, k=k, v=v, sm_scale=self.sm_scale)
+            case "decode":
+                attention, lse_qk = paged_kv_cache.cross_attention(
+                    self.layer_idx, q=q, v_head_dim=d, sm_scale=self.sm_scale
+                )
+            case _:
+                raise ValueError(f"forward_to {forward_to} not supported")
+
+        # since TVM use log_2 for compute LSE internally,
+        # we need to multiply log(2), natural log 2
+        lse_qk = log(2) * lse_qk
+        sinks_f32 = nn.op.astype(self.sinks, "float32")
+        sigmoid_scale = nn.op.sigmoid(lse_qk - sinks_f32)
+
+        sigmoid_scale = nn.op.unsqueeze(sigmoid_scale, dim=-1)
+        sigmoid_scale = nn.op.astype(sigmoid_scale, self.dtype)
+
+        attention = nn.op.multiply(attention, sigmoid_scale)
+```
