@@ -20,7 +20,8 @@ _**gpt-oss**_ represents OpenAI's effort to provide an open-source, reference im
 
 *   **Sliding Window Attention (SWA):** Rather than computing attention over the entire sequence (O(n²) complexity), _**gpt-oss**_ uses a **per-layer controlled sliding window** approach where some layers use full attention and others use local (windowed) attention. This dramatically reduces memory and compute requirements while maintaining model capacity.
 
-*   **Advanced Positional Encoding (YaRN RoPE):** _**gpt-oss**_ employs **YaRN (Yet another RoPE for Non-trivial context)**, an advanced variant of Rotary Position Embeddings that improves performance on longer sequences through dynamic interpolation of embedding dimensions.
+*   **Advanced Positional Encoding (YaRN):** _**gpt-oss**_ employs **YaRN (Yet
+another RoPE extensioN method)**, an advanced variant of Rotary Position Embeddings that improves performance on longer sequences through dynamic interpolation of embedding dimensions.
 
 *   **Efficiency-First Design:** Every component—from tokenization to the final logit computation—is architected for production-scale efficiency. This includes pre-trained attention sinks for superior attention calibration and load-balanced routing strategies to maximize Mixture-of-Experts (MoE) throughput.
 
