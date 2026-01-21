@@ -7,13 +7,11 @@
 
 #### What is Attention Sink?
 
-**Attention sink** is a phenomenon where autoregressive LLMs allocate disproportionately high attention scores to initial tokens, regardless of their semantic relevance.
+**Attention sink** is a phenomenon in autoregressive LLMs where attention is biased toward the initial tokens of the sequence, causing the model to give them more importance than later, more relevant tokens.
 
 This occurs due to the softmax function in attention computation, which requires all attention scores to sum to 1. When many tokens are not strongly relevant to the current context, the model still needs to distribute attention somewhere. In [this paper](https://arxiv.org/abs/2309.17453), the initial tokens, being globally visible from any position in the sequence, serve as a "**sink**" to absorb this excess attention, effectively increasing the denominator in the softmax calculation.
 
 The paper also demonstrates that explicitly adding a dedicated sink token during training leads to more stable performance. Instead of relying on the naturally occurring initial tokens (like BOS or the first word) to absorb excess attention, the model can be trained with a learnable placeholder token specifically designed to serve as an attention sink. This approach stabilizes the attention distribution and improves streaming inference quality, as the model learns to consistently dump irrelevant attention to this dedicated token rather than repurposing semantically meaningful initial tokens.
-
-Reference: Xiao, G., Tian, Y., Chen, B., Han, S., & Lewis, M. (2024). [Efficient Streaming Language Models with Attention Sinks](https://arxiv.org/abs/2309.17453). *ICLR 2024*.
 
 #### Attention Sink in `gpt-oss` vs TVM/MLC-LLM
 
@@ -38,9 +36,15 @@ The key difference:
 This virtual sink approach cannot be implemented directly with TVM's current paged KV cache structure, which only supports preserving physical token positions.
 
 ### Our Approach
+The sink logic in `gpt-oss` can be implemented by using the sigmoid function and LogSumExp.
 
 #### Key Point: use LogSumExp
-Without loss of generality, we can set `S` to a scalar value $s$.
+Without loss of generality, we can set `S` to a scalar value $s$.  
+For a query $Q$, a key $K$, a value $V$, we define 
+- concatenated ${Q^T}{K}$ with $s$ as $[{Q^T}{K}, s]$
+- the usual Attention function as $A(Q, K, V) = \text{softmax}({Q^T}{K}) \cdot {V}$ 
+- Attention-with-sink-parameter as $A(Q, K, V; s) = \text{softmax}([{Q^T}{K}, s]) \cdot {V}$
+
 From the code of `gpt-oss`, we obtain that
 
 $$
@@ -72,6 +76,7 @@ with the natural log. This is the form of scale with the sigmoid and LogSumExp f
 
 #### Implementation
 We leverage the LSE (LogSumExp) returned by the attention kernel to implement the virtual sink. The kernel returns LSE in log base 2, so we apply a natural log $\log(2)$ correction factor.
+
 ```python
         match forward_to:
             case "prefill":
