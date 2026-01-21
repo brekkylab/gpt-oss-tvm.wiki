@@ -20,4 +20,5 @@
 
 ### 2. Low-Level Optimization
 * [[TIR-based support for MXFP4|TIR-mxfp4]]
-    * MXFP4 Implementation and operator fusion via TIR
+    * What is MXFP4
+    * MXFP4 Implementation and Operator Fusion via TIR
