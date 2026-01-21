@@ -40,10 +40,13 @@ The sink logic in `gpt-oss` can be implemented by using the sigmoid function and
 
 #### Key Point: use LogSumExp
 Without loss of generality, we can set `S` to a scalar value $s$.  
-For a query $Q$, a key $K$, a value $V$, we define 
-- concatenated ${Q^T}{K}$ with $s$ as $[{Q^T}{K}, s]$
-- the usual Attention function as $A(Q, K, V) = \text{softmax}({Q^T}{K}) \cdot {V}$ 
-- Attention-with-sink-parameter as $A(Q, K, V; s) = \text{softmax}([{Q^T}{K}, s]) \cdot {V}$
+For a query $Q$, a key $K$, a value $V$, we define
+
+| Denoted by | Definition |
+|---|---|
+| $[{Q^T}{K}, s]$ | concatenated ${Q^T}{K}$ with $s$ |
+| $A(Q, K, V) = \text{softmax}({Q^T}{K}) \cdot {V}$ | Attention value ​​for Q, K, and V |
+| $A(Q, K, V; s) = \text{softmax}([{Q^T}{K}, s]) \cdot {V}$ | Attention value with the sink parameter |
 
 From the code of `gpt-oss`, we obtain that
 
