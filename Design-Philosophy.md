@@ -1,6 +1,4 @@
-# Design Philosophy
-
-## Overview
+# Overview
 
 **gpt-oss-tvm** is a project that ports and compiles OpenAI’s
 _**gpt-oss**_ architecture using **Apache TVM**.
@@ -15,7 +13,7 @@ alignment**, and secondarily with performance.
 
 ---
 
-## Primary Goal: Correctness with Minimal Numerical Error
+# Primary Goal: Correctness with Minimal Numerical Error
 
 The primary goal of gpt-oss-tvm is to match the behavior of the
 [PyTorch reference implementation](https://github.com/openai/gpt-oss/blob/main/gpt_oss/torch/model.py)
@@ -32,7 +30,7 @@ takes precedence over aggressive optimization.
 
 ---
 
-## Adapting gpt-oss to TVM’s Execution Model
+# Adapting gpt-oss to TVM’s Execution Model
 
 While the gpt-oss network architecture is kept intact, its execution flow is
 adjusted to better align with TVM’s compilation model, including:
@@ -50,7 +48,7 @@ and analyzable within a compiler-based framework.
 
 ---
 
-## Key Design Decisions and Contributions
+# Key Design Decisions and Contributions
 
 This project has developed several novel approaches to bridge the gap between _**gpt-oss**_'s design and **TVM**'s capabilities:
 
@@ -62,7 +60,7 @@ This project has developed several novel approaches to bridge the gap between _*
 
 ---
 
-## What This Project Is — and Is Not
+# What This Project Is — and Is Not
 
 **This project is:**
 - A TVM-based implementation of the gpt-oss architecture
