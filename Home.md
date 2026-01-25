@@ -79,21 +79,13 @@ While PyTorch provides excellent flexibility for research and training, **compil
 
 ---
 
-## Project Scope & Contributions
+## Project Scope
 
 ### Primary Goal: Correctness with Minimal Error
 
 We prioritize **numerical error with the [PyTorch reference implementation](https://github.com/openai/gpt-oss/blob/main/gpt_oss/torch/model.py)**. While performance optimizations are applied where applicable, the focus is on faithful translation of the architecture.
 
-### Key Contributions
-
-This project has developed several novel approaches to bridge the gap between _**gpt-oss**_'s design and **TVM**'s capabilities:
-
-*   **Applying Attention Sink:** A mathematically equivalent workaround using LogSumExp (LSE) and Sigmoid to replace unsupported attention operations.
-*   **Flexible Per-layer Sliding Window:** We expanded the scope of sliding window attention (SWA) to compute more 'correct' attention values for long user context, and made per-layer SWA applicable to _**gpt-oss**_.
-*   **TIR-level MoE Implementation:** Direct TensorIR implementations of MoE Einsum and Gating for fine-grained optimization.
-*   **YaRN RoPE Refinements:** Corrected and improved positional embedding logic aligned with the reference.
-*   **Dequantization support for `mxfp4`:** TIR-based implementation and operator fusion of `mxfp4` dequantization for efficient low-precision computation.
+For more details, refer to the [[Design Philosophy]].
 
 ---
 
