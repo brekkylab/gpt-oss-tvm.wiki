@@ -29,6 +29,37 @@ These two attention mechanisms are applied depending on the LLM execution scenar
 - Subsequent Prefill (Extend): `SelfAttention` is computed for the new prefill sequence, and `CrossAttention` is computed against the previous sequence. The two results are then merged using their LogSumExp (LSE) values.
 Alternatively, both computations may be performed in-place into a single output buffer.
 
-### Limitations of TVM's Attention computation
+### Sliding window attention(SWA) in TVM
 
-### [[Sink Token Workaround (LSE + Sigmoid) | Sink-Token-Workaround]]
+When you use LLM with TVM & MLC LLM, you can give `sliding_window_size` in model configs to configure model to use SWA.
+
+And you can apply _per-layer_ SWA by providing a sequence of `AttnKind` values(`"mha"` or `"mha_sliding"`) ​​instead of just one value when initializing the KV cache.  
+_(You can find this in Gemma 3 model.)_
+```python
+class Gemma3LanguageModel(nn.Module):
+    ...
+
+    def create_paged_kv_cache(...)
+        return PagedKVCache.create_generic(
+            attn_kind=[
+                (
+                    "mha_sliding"
+                    if ((i + 1) % self.config.text_config.sliding_window_pattern)
+                    else "mha"
+                )
+                for i in range(self.num_hidden_layers)
+            ],
+            ...
+        )
+```
+
+## Limitations of TVM's Attention computation
+### Considering sliding window size in `SelfAttention`
+
+### Hard-coded values in Per-layer SWA
+
+
+## Our improvement
+https://github.com/brekkylab/gpt-oss-tvm/blob/main/tvm_fix.patch
+
+## [[Sink Token Workaround (LSE + Sigmoid) | Sink-Token-Workaround]]
