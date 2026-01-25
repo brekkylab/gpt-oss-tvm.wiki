@@ -1,10 +1,11 @@
 # Welcome to gpt-oss-tvm
 
 **gpt-oss-tvm** is a project aimed at porting and compiling OpenAI's [_**gpt-oss**_](https://github.com/openai/gpt-oss) architecture using **Apache TVM**, a state-of-the-art compiler framework for deep learning.
-
+https://github.com/brekkylab/gpt-oss-tvm/wiki/_new
 The primary goal of this project is to achieve a **TVM-based implementation that matches the PyTorch reference implementation with minimal numerical error**, while exploring the engineering challenges and opportunities that arise when integrating modern LLM architectures into a compiler-based framework. While we adhere to the original network structure, naming conventions, and operation units of _**gpt-oss**_, we have adapted the execution flow to align better with **TVM**'s compilation and runtime model.
 
-> **Note:** While some operation speed optimizations are applied, the main contribution of this project is the structural integration of the architecture of _**gpt-oss**_ into the **TVM** ecosystem, rather than raw performance tuning.
+> [!NOTE]
+> While some operation speed optimizations are applied, the main contribution of this project is the structural integration of the architecture of _**gpt-oss**_ into the **TVM** ecosystem, rather than raw performance tuning.
 
 ---
 
