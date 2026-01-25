@@ -82,9 +82,19 @@ pip install huggingface_hub  # to use `hf` command
 hf download openai/gpt-oss-20b --include "original/*" --local-dir gpt-oss-20b/
 ```
 
-# Run gpt-oss
+# Compile & Run
+## Basic single-turn test
+
+Run _**the simplest**_ gpt-oss test
 ```bash
 python run_gpt_oss.py
+```
+
+## Multi-turn chat
+
+Run a simple _**multi-turn chat**_ example
+```bash
+python chat.py
 ```
 
 > 
