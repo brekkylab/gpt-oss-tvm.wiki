@@ -1,6 +1,3 @@
-# Attention & Sliding Window
-## TVM Native Attention Structure
-## Per-layer Sliding Window (SWA)
 ## Sink Token Workaround (LSE + Sigmoid)
 
 ### Background / Problem
