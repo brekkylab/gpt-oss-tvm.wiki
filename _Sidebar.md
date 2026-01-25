@@ -8,13 +8,13 @@
 * [[Attention & Sliding Window|Attention-Mechanism]]
     * TVM Native Attention Structure
     * Per-layer Sliding Window (SWA)
-    * Sink Token Workaround (LSE + Sigmoid)
+    * [[Sink Token Workaround]]
 * [[Mixture-of-Experts (MoE)|MoE-Implementation]]
     * TIR-based MoE Einsum
     * Gating Network Implementation
     * Comparison with Standard TVM Approaches
 * [[Positional Embeddings|YaRN-RoPE]]
-    * YaRN Design
+    * What is YaRN?
     * Limitations in Existing TVM Implementations
     * Our Improvements
 
