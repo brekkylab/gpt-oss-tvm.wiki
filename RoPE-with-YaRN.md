@@ -1,8 +1,10 @@
-# Positional Embeddings
+# RoPE with YaRN
 ## What is YaRN?
-YaRN is a method to extend the context window of RoPE-based models beyond their original training length with minimal fine-tuning.
+**YaRN**(Yet another RoPE extensioN method) is a method to extend the context window of RoPE-based models beyond their original training length with minimal fine-tuning.
 
 RoPE encodes positional information using rotation matrices. When input sequences exceed the trained length, rotation angles go out of the learned range, causing performance degradation.
+
+Several interpolation techniques have been proposed to compensate for this, but they still have limitations. YaRN attempts to complement for these.
 
 ### Limitations of prior approaches
 - **Position Interpolation (PI)**: Compresses positions to fit within the trained range. However, this also compresses low-frequency components, blurring the distinction between nearby tokens.
@@ -26,7 +28,7 @@ The previous TVM implementation of YaRN had room for alignment with the referenc
 ### Frequency scaling approach
 - The scaling factor was applied inside the exponent calculation
 - This resulted in dimension-dependent scaling rather than uniform linear scaling
-- Threshold calculation used the current dimension index `d` instead of `d_range
+- Threshold calculation used the current dimension index `d` instead of `d_range`
 
 ## Our Improvements
 
