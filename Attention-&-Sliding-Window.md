@@ -1,4 +1,4 @@
-# Attention & Sliding Window
+# Attention Mechanism
 
 This page covers:
 - TVM's attention calculation structure, its shortcomings, and how to improve it
