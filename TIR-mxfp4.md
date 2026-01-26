@@ -4,7 +4,7 @@
 ### What is MXFP4
 MXFP4 (Microscaling FP4) is a 4-bit floating-point format where a group of elements shares a single scale factor. This reduces memory footprint while maintaining reasonable precision for inference.
 
-For more details, see [OCP Microscaling Formats Specification](https://www.opencompute.org/documents/ocp-microscaling-formats-mxfp4-mxfp6-mxfp8-mxint8-v1-0-2025-01-28-pdf).
+For more details, see [OCP Microscaling Formats Specification](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf).
 
 ### MXFP4 Implementation and Operator Fusion via TIR
 Based on the gpt-oss implementation.   
