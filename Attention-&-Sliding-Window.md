@@ -6,7 +6,7 @@ This page covers:
 
 ## Computing attentions in TVM
 
-### SelfAttention & CrossAttention
+### `SelfAttention` & `CrossAttention`
 
 There are two main methods for calculating Attention in TVM, and depending on the situation, either one or a combination of both can be used.
 
@@ -16,9 +16,9 @@ There are two main methods for calculating Attention in TVM, and depending on th
 > [!NOTE]
 > `CrossAttention` here can differ from the widely used 'cross attention' in that the sequence from which Q originates and the sequence from which K and V originate ultimately form a single sequence.
 
-SelfAttention is computed over a lower-triangular region, with a causal mask applied to preserve temporal causality.
+`SelfAttention` is computed over a lower-triangular region, with a causal mask applied to preserve temporal causality.
 This means that, for any given token, the model can only attend to tokens that appear earlier in the sequence.  
-In contrast, CrossAttention is computed over a rectangular region, as it attends exclusively to information from a previously processed sequence.
+In contrast, `CrossAttention` is computed over a rectangular region, as it attends exclusively to information from a previously processed sequence.
 
 These two attention mechanisms are applied depending on the LLM execution scenario:
 
