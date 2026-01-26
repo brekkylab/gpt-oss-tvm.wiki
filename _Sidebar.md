@@ -12,7 +12,7 @@
     * TIR-based MoE Einsum
     * Gating Network Implementation
     * Comparison with Standard TVM Approaches
-* [[Positional Embeddings|YaRN-RoPE]]
+* [[RoPE with YaRN]]
     * What is YaRN?
     * Limitations in Existing TVM Implementations
     * Our Improvements
