@@ -1,6 +1,7 @@
 ## OpenAI Harmony
 
 ### Bug found during this project
+The content of the `"analysis"` channel in the conversation is desired to be excluded from the rendered text, after the `"final"` channel message based on it is generated (unless `auto_drop_analysis=False` is specified in the configuration).
 
 #### Desired behavior
 
