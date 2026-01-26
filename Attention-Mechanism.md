@@ -10,8 +10,8 @@ This page covers:
 
 There are two main methods for calculating Attention in TVM, and depending on the situation, either one or a combination of both can be used.
 
-- `SelfAttention`: The value calculated by applying the Attention formula $\text{softmax}({Q^T}{K}) \cdot {V}$ to the Q, K, and V values ​​**all derived from the input sequence**
-- `CrossAttention`: The value calculated by applying the Attention formula $\text{softmax}({Q^T}{K}) \cdot {V}$ to the input sequence Q and **the K, V values from KV cache**
+- `SelfAttention`: Attention is computed where Q, K, and V are **all derived from the same input sequence**.
+- `CrossAttention`: Attention is computed using Q from the current input sequence, and **K and V from the KV cache** (i.e., _a previously processed sequence_).
 
 > [!NOTE]
 > `CrossAttention` here can differ from the widely used 'cross attention' in that the sequence from which Q originates and the sequence from which K and V originate ultimately form a single sequence.
