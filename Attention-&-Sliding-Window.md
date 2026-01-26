@@ -55,11 +55,13 @@ class Gemma3LanguageModel(nn.Module):
 
 ## Limitations of TVM's Attention computation
 ### Considering sliding window size in `SelfAttention`
+[WIP]
 
 ### Hard-coded values in Per-layer SWA
-
+[WIP]
 
 ## Our improvement
-https://github.com/brekkylab/gpt-oss-tvm/blob/main/tvm_fix.patch
+[WIP]
+<!-- https://github.com/brekkylab/gpt-oss-tvm/blob/main/tvm_fix.patch -->
 
 ## [[Sink Token Workaround (LSE + Sigmoid) | Sink-Token-Workaround]]
