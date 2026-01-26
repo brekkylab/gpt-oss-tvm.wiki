@@ -45,7 +45,7 @@ For a query $Q$, a key $K$, a value $V$, we define
 | $A(Q, K, V) = \text{softmax}({Q^T}{K}) \cdot {V}$ | Attention value ​​for Q, K, and V |
 | $A(Q, K, V; s) = \text{softmax}([{Q^T}{K}, s]) \cdot {V}$ | Attention value with the sink parameter |
 
-From the code of `gpt-oss`, we obtain that
+From the code of _**gpt-oss**_, we obtain that
 
 $$
 \begin{aligned}
