@@ -6,8 +6,7 @@
 
 ### 1. Architectural Implementations
 * [[Attention & Sliding Window|Attention-Mechanism]]
-    * TVM Native Attention Structure
-    * Per-layer Sliding Window (SWA)
+    *  Attention Structure of TVM
     * [[Sink Token Workaround]]
 * [[Mixture-of-Experts (MoE)|MoE-Implementation]]
     * TIR-based MoE Einsum
