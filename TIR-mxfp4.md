@@ -6,7 +6,7 @@ MXFP4 (Microscaling FP4) is a 4-bit floating-point format where a group of eleme
 
 For more details, see [OCP Microscaling Formats Specification](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf).
 
-### MXFP4 Implementation and Operator Fusion via TIR
+### MXFP4 TIR Implementation
 #### Original _**gpt-oss**_ Approach
 In the original PyTorch implementation ([`gpt_oss/torch/weights.py`](https://github.com/openai/gpt-oss/blob/main/gpt_oss/torch/weights.py)), MXFP4 weights are dequantized at load time and stored in memory as BF16 tensors:
 
@@ -50,9 +50,12 @@ def dequant_kernel(blocks_handle, scales_handle, lut_handle, out_handle):
     out_buf[vi, 2*vj + 1] = lut_shared[idx_high] * ldexp_scale
 ```
 
-We obtain improved performance compared to Python-based dequantization, but still a bottleneck; the dequantized tensor is written to global memory and then read again by the subsequent `matmul` operation.
+We obtain improved performance compared to Python-based dequantization, but not that sufficient.
+There is still a bottleneck; the dequantized tensor is written to global memory and then read again by the subsequent `matmul` operation.
 
-To eliminate the memory bottleneck, we fused the dequantization directly into the einsum operation (`run_einsum`). The weight is dequantized on-the-fly within the computation loop, never materializing the full BF16 tensor in global memory:
+### Operator Fusion
+#### Dequantization-fused Einsum
+To eliminate the bottleneck, we fused the dequantization directly into the einsum operation (`run_einsum`). The weight is dequantized on-the-fly within the computation loop, never materializing the full BF16 tensor in global memory:
 
 ```python
 @T.prim_func(private=True)
@@ -81,11 +84,7 @@ def _einsum_fused(x_handle, e_indices, blocks, scales, bias, lut_buf, out_handle
             out[seq_idx, expert_rank, out_idx] = sum_buffer[0]
 ```
 
-Key improvements are below:
-- Weights stay in MXFP4 format in global memory
-- Dequantization happens at register level during computation
-- No intermediate BF16 tensor allocation
-- Reduced global memory bandwidth usage
+With this, we keep weights in MXFP4 format in global memory and perform dequantization at the register level during computation, eliminating intermediate BF16 tensors and reducing global memory bandwidth usage.
 
 
 #### Comparison
@@ -93,5 +92,5 @@ Key improvements are below:
 | Stage | Implementation | Memory State | Performance |
 |-------|---------------|--------------|-------------|
 | PyTorch original | `_get_mxfp4_tensor` | Dequantized to BF16 at load time → stored in memory | No memory savings from quantization |
-| TIR Dequantize | `__dequantize_mxfp4_weight` | Separate TIR op → writes to global memory | Faster than Python, still bottlenecked |
+| TIR Dequantize | `__dequantize_mxfp4_weight` | Separate TIR op → writes to global memory | Faster than Python, still have overhead |
 | Fused Einsum | `run_einsum` with on-the-fly dequant | Quantized in memory, dequantized in registers | Memory efficient + faster |
