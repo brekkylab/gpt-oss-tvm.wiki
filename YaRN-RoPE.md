@@ -1,5 +1,5 @@
 # Positional Embeddings
-## YaRN Design
+## What is YaRN?
 YaRN is a method to extend the context window of RoPE-based models beyond their original training length with minimal fine-tuning.
 
 RoPE encodes positional information using rotation matrices. When input sequences exceed the trained length, rotation angles go out of the learned range, causing performance degradation.
