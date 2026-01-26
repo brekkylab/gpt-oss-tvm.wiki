@@ -6,7 +6,7 @@
 
 ### 1. Architectural Implementations
 * [[Attention & Sliding Window|Attention-Mechanism]]
-    *  Attention Structure of TVM
+    * Computing attentions in TVM
     * [[Sink Token Workaround]]
 * [[Mixture-of-Experts (MoE)|MoE-Implementation]]
     * TIR-based MoE Einsum
