@@ -1,16 +1,16 @@
 # RoPE with YaRN
 ## What is YaRN?
-**YaRN**(Yet another RoPE extensioN method) is a method to extend the context window of RoPE-based models beyond their original training length with minimal fine-tuning.
+**YaRN**(Yet another RoPE extensioN method) is a method to extend the context window of RoPE-based models beyond their original training length with minimal fine-tuning, and is adopted by recent models such as _**gpt-oss**_.
 
 RoPE encodes positional information using rotation matrices. When input sequences exceed the trained length, rotation angles go out of the learned range, causing performance degradation.
 
 Several interpolation techniques have been proposed to compensate for this, but they still have limitations. YaRN attempts to complement for these.
 
-### Limitations of prior approaches
+#### Limitations of prior approaches
 - **Position Interpolation (PI)**: Compresses positions to fit within the trained range. However, this also compresses low-frequency components, blurring the distinction between nearby tokens.
 - **NTK-aware Interpolation**: Applies less compression to high frequencies and more to low frequencies. Better than PI, but still suboptimal.
 
-### YaRN's approach
+#### YaRN's approach
 1. **Frequency-dependent interpolation**: Leaves high frequencies (for nearby token distinction) mostly untouched, applies interpolation only to low frequencies (for distant token relationships)
 2. **Attention scaling**: Corrects the shift in attention logit distribution caused by longer sequences
 3. **Minimal fine-tuning**: Extends context with <0.1% of original pre-training data)
