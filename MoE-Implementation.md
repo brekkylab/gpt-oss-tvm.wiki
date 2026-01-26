@@ -1,4 +1,16 @@
 # Mixture-of-Experts (MoE)
+## MoE in _**gpt-oss**_
+_**gpt-oss**_ leverages MoE architecture to reduce the number of active parameters needed to process input.
+
+Here you can see the MoE configurations of _**gpt-oss**_:
+
+Model | Layers | Total Params | Active Params Per Token | Total Experts | Active Experts Per Token | Context Length
+-- | -- | -- | -- | -- | -- | --
+gpt-oss-120b | 36 | 117B | 5.1B | 128 | 4 | 128k
+gpt-oss-20b | 24 | 21B | 3.6B | 32 | 4 | 128k
+
+Reference: [Introducing gpt-oss](https://openai.com/index/introducing-gpt-oss/) ([OpenAI News - Product](https://openai.com/news/product-releases/))
+
 ## TIR-based MoE Einsum
 MoE einsum uses the fused MXFP4 dequantization described in [MXFP4 Quantization](#tir-mxfp4). Expert routing indices and weights are passed to the kernel, which performs dequantization and accumulation in a single pass.
 
