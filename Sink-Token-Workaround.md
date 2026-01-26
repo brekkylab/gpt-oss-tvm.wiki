@@ -10,9 +10,9 @@ This occurs due to the softmax function in attention computation, which requires
 
 The paper also demonstrates that explicitly adding a dedicated sink token during training leads to more stable performance. Instead of relying on the naturally occurring initial tokens (like BOS or the first word) to absorb excess attention, the model can be trained with a learnable placeholder token specifically designed to serve as an attention sink. This approach stabilizes the attention distribution and improves streaming inference quality, as the model learns to consistently dump irrelevant attention to this dedicated token rather than repurposing semantically meaningful initial tokens.
 
-#### Attention Sink in `gpt-oss` vs TVM/MLC-LLM
+#### Attention Sink in _**gpt-oss**_ vs TVM/MLC-LLM
 
-`gpt-oss` implements attention sink with a **learnable sink parameter** `S`:
+_**gpt-oss**_ implements attention sink with a **learnable sink parameter** `S`:
 ```python
 QK = torch.einsum("qhmd,khmd->hmqk", Q, K)
 QK = torch.cat([QK, S], dim=-1)  # Append learnable sink S to attention logits
@@ -33,7 +33,7 @@ The key difference:
 This virtual sink approach cannot be implemented directly with TVM's current paged KV cache structure, which only supports preserving physical token positions.
 
 ### Our Approach
-The sink logic in `gpt-oss` can be implemented by using the sigmoid function and LogSumExp.
+The sink logic in _**gpt-oss**_ can be implemented by using the sigmoid function and LogSumExp.
 
 #### Key Point: use LogSumExp
 Without loss of generality, we focus on a single element of `S` and denote it as a scalar $s$.   
