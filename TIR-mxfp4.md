@@ -7,7 +7,7 @@ MXFP4 (Microscaling FP4) is a 4-bit floating-point format where a group of eleme
 For more details, see [OCP Microscaling Formats Specification](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf).
 
 ### MXFP4 Implementation and Operator Fusion via TIR
-#### Original gpt-oss Approach
+#### Original _**gpt-oss**_ Approach
 In the original PyTorch implementation ([`gpt_oss/torch/weights.py`](https://github.com/openai/gpt-oss/blob/main/gpt_oss/torch/weights.py)), MXFP4 weights are dequantized at load time and stored in memory as BF16 tensors:
 
 ```python
