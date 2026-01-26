@@ -5,7 +5,7 @@
 ### 0. [[Design Philosophy]]
 
 ### 1. Architectural Implementations
-* [[Attention & Sliding Window|Attention-Mechanism]]
+* [[Attention & Sliding Window]]
     * Computing attentions in TVM
     * [[Sink Token Workaround]]
 * [[Mixture-of-Experts (MoE)|MoE-Implementation]]
