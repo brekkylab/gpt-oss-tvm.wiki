@@ -27,7 +27,7 @@ int32_t offset = i < block.sink_length
     : i - block.sink_length + block.sliding_window_offset;
 ```
 The key difference:
-- **gpt-oss**: Virtual sink - a learnable parameter concatenated to attention logits to increase the softmax denominator, then discarded before value projection
+- _**gpt-oss**_: Virtual sink - a learnable parameter concatenated to attention logits to increase the softmax denominator, then discarded before value projection
 - **TVM/MLC-LLM**: Positional sink - actual tokens stored in KV cache as fixed anchors
 
 This virtual sink approach cannot be implemented directly with TVM's current paged KV cache structure, which only supports preserving physical token positions.
