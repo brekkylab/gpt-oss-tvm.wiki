@@ -4,7 +4,7 @@ This page covers:
 - TVM's attention calculation structure, its shortcomings, and how to improve it
 - Techniques for applying a pre-trained attention sink
 
-## Attention Structure of TVM
+## Computing attentions in TVM
 
 ### SelfAttention & CrossAttention
 
