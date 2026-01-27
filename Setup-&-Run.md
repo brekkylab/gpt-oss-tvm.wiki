@@ -77,6 +77,11 @@ pip install -r requirements.txt
 
 # Download model
 ## Files for gpt-oss reference torch implementation
+
+> [!NOTE]
+> While TVM supports multiple hardware backends, this project has been mainly tested with the metal target on macOS.
+> As the model uses the original mxfp4 and bfloat16 weights without further quantization, an Apple Silicon Mac with **24 GB or more of unified memory** is recommended.
+
 ```bash
 pip install huggingface_hub  # to use `hf` command
 hf download openai/gpt-oss-20b --include "original/*" --local-dir gpt-oss-20b/
