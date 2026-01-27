@@ -35,16 +35,17 @@ For proper memory efficiency, weights should:
 First, we implemented a TIR-based dequantization kernel (`__dequantize_mxfp4_weight`) that replaced the Python loop with an optimized GPU kernel:
 
 ```python
+# in __dequantize_mxfp4_weight()
 @T.prim_func(private=True)
 def dequant_kernel(blocks_handle, scales_handle, lut_handle, out_handle):
     # Shared memory for LUT and scales
     lut_shared = T.alloc_buffer((16,), out_dtype, scope="shared")
     scale_shared = T.alloc_buffer((rows_per_block,), "float32", scope="shared")
-    
+
     # Load LUT and scales to shared memory
     lut_shared[vlocal] = lut_buf[vlocal]
     scale_shared[local_row] = T.exp2(T.cast(scales_buf[vi, 0], "float32"))
-    
+
     # Dequantize using shared memory
     out_buf[vi, 2*vj] = lut_shared[idx_low] * ldexp_scale
     out_buf[vi, 2*vj + 1] = lut_shared[idx_high] * ldexp_scale
@@ -58,6 +59,7 @@ There is still a bottleneck; the dequantized tensor is written to global memory 
 To eliminate the bottleneck, we fused the dequantization directly into the einsum operation (`run_einsum`). The weight is dequantized on-the-fly within the computation loop, never materializing the full BF16 tensor in global memory:
 
 ```python
+# in run_einsum()
 @T.prim_func(private=True)
 def _einsum_fused(x_handle, e_indices, blocks, scales, bias, lut_buf, out_handle):
     for s, r, c in T.grid(seq_len, experts_per_token, out_features):
