@@ -82,9 +82,12 @@ We leverage the LSE (LogSumExp) returned by the attention kernel to implement th
             case "prefill":
                 attention, lse_qk = paged_kv_cache.self_attention(self.layer_idx, q=q, k=k, v=v, sm_scale=self.sm_scale)
             case "decode":
-                attention, lse_qk = paged_kv_cache.cross_attention(
-                    self.layer_idx, q=q, v_head_dim=d, sm_scale=self.sm_scale
-                )
+                attention, lse_qk = paged_kv_cache.cross_attention(self.layer_idx, q=q, v_head_dim=d, sm_scale=self.sm_scale)
+            case "extend":
+                # For continuing prefill: attend to both current tokens (self) and cached tokens (cross)
+                o_self, lse_self = paged_kv_cache.self_attention(self.layer_idx, q=q, k=k, v=v, sm_scale=self.sm_scale)
+                o_cross, lse_cross = paged_kv_cache.cross_attention(self.layer_idx, q=q, v_head_dim=d, sm_scale=self.sm_scale)
+                attention, lse_qk = paged_kv_cache.merge_attn_output_inplace(o_self, lse_self, o_cross, lse_cross)
             case _:
                 raise ValueError(f"forward_to {forward_to} not supported")
 
