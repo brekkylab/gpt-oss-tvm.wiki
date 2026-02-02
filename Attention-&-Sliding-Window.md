@@ -55,25 +55,30 @@ class Gemma3LanguageModel(nn.Module):
 
 ## Limitations of TVM's Attention computation
 ### Considering sliding window size in `SelfAttention`
-In TVM, currently, a sliding window can be applied in `CrossAttention`, but it is not considered in `SelfAttention`.
+In the current TVM implementation, sliding window attention is supported for `CrossAttention`, but it is not applied to `SelfAttention`.
 
-Simply applying a sliding window can lead to problems with previously presented contexts not being properly considered. Therefore, in many past models, the 'sliding window size' was designed to be quite large, comparable to the 'context window size'. Furthermore, since the contents added through prefill, such as user inputs or tool call results, were not that long, `SelfAttention` rarely needed to process inputs exceeding the 'sliding window size'.
+Naively applying a sliding window can lead to incorrect behavior, as previously presented context tokens may be unintentionally excluded. For this reason, models typically adopted sliding window sizes that were relatively large—often comparable to the full context window size. In addition, prefill inputs (e.g., user prompts or tool call outputs) were generally not expected to be long enough to exceed the sliding window boundary. As a result, we guess that the absence of sliding window handling in `SelfAttention` was rarely an issue in practice.
 
-However, with the methodology to mix-use sliding window applied layers and dense layers, as in gpt-oss, the sliding window issue was significantly alleviated, leading to a change to a smaller sliding window size. Furthermore, with the recent rise of agent-centric LLM use cases, the amount of prefilled tokens can easily exceed the 'sliding window size'. Therefore, the application of a sliding window should also be considered in `SelfAttention`.
+However, with the methodology to mix-use sliding window applied layers and dense layers, as in gpt-oss, the sliding window issue was significantly alleviated, leading to a change to a smaller sliding window size. At the same time, recent agent-centric LLM use cases can easily produce long prefill sequences that exceed the sliding window size. Under these conditions, applying sliding window constraints to `SelfAttention` becomes necessary to ensure correct attention behavior.
 
 ### Hard-coded values in Per-layer SWA
-Additionally, the logic for applying the per-layer sliding window in TVM used hard-coded values ​​for Gemma 3, which was the target model at the time of addition.
+In addition, the per-layer sliding window logic in TVM relies on hard-coded values that were introduced when Gemma 3 was the primary target model.
+
+These fixed constants limit the applicability of other models with different configurations.
 
 ## Our improvement
-To fix these, TVM itself had to be modified.
-Since we want the changes to be explicit compared to the original TVM, we decided to apply a [patch file](https://github.com/brekkylab/gpt-oss-tvm/blob/main/tvm_fix.patch) based on the original TVM to reflect these changes.
+Addressing these limitations required modifications to TVM itself.
 
-We also suggested the changes to the original TVM by a [PR](https://github.com/apache/tvm/pull/18630), too.
+To make the changes explicit and easy to track relative to upstream TVM, we applied them as a standalone [patch file](https://github.com/brekkylab/gpt-oss-tvm/blob/main/tvm_fix.patch) on top of the original TVM codebase.
+
+We also proposed these changes to the upstream TVM via a [pull request](https://github.com/apache/tvm/pull/18630).
 
 ### Applying sliding window in `SelfAttention`
-For `CrossAttention`, sliding window is applied by adjusting the ranges ​​referenced from the KV Cache, and this is already implemented in TVM.  
-However, applying a sliding window in `SelfAttention` requires adding a lower bound to the causal mask, which previously considered only an upper bound(temporal causality), to exclude items outside the sliding window range.
+For `CrossAttention`, sliding window behavior is implemented by adjusting the range of entries referenced from the KV cache, and this mechanism is already supported in TVM.
 
+In contrast, applying a sliding window to `SelfAttention` requires extending the causal mask logic. Previously, the causal mask enforced only an upper bound to preserve temporal causality. To support sliding window constraints, a lower bound must also be introduced to exclude tokens that fall outside the sliding window range.
+
+#### Original implementation
 ```python
 def _causal_mask(causal, row, col, kv_len, qo_len):
     return T.if_then_else(
@@ -83,6 +88,7 @@ def _causal_mask(causal, row, col, kv_len, qo_len):
     )
 ```
 
+#### Modified implementation
 ```python
 def _causal_mask(causal, row, col, kv_len, qo_len, sliding_window_size=-1):
     lower_bound_condition = T.if_then_else(
@@ -97,15 +103,15 @@ def _causal_mask(causal, row, col, kv_len, qo_len, sliding_window_size=-1):
     )
 ```
 
-The only other modifications are to provide a suitable `sliding_window_size` value for the `_causal_mask()` function.
+Beyond this change, the other modifications involve passing a proper `sliding_window_size` value to the `_causal_mask()` function.
 
 ### Fix to use configurable values
-Some hard-coded values being used in the per-layer sliding window logics are found.
+Several hard-coded constants were identified in the per-layer sliding window logic:
 - sliding window size: `1024`
 - rotary theta: `10000`
 - rotary scale: `1`
 
-And some fixes are applied to configure these values ​​for another target models.
+These values were originally fixed for Gemma 3. We modified the implementation to make them configurable, allowing the same logic to be reused for other target models with different architectural parameters.
 
 ## [[Sink Token Workaround (LSE + Sigmoid) | Sink-Token-Workaround]]
 The content of this section has been moved to a separate [[document | Sink-Token-Workaround]].
