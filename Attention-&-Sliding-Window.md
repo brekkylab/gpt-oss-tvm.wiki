@@ -108,3 +108,4 @@ Some hard-coded values being used in the per-layer sliding window logics are fou
 And some fixes are applied to configure these values ​​for another target models.
 
 ## [[Sink Token Workaround (LSE + Sigmoid) | Sink-Token-Workaround]]
+The content of this section has been moved to a separate [[document | Sink-Token-Workaround]].
