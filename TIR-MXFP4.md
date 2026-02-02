@@ -33,6 +33,10 @@ For proper memory efficiency, weights should:
 #### Our Approach
 
 First, we implemented a TIR-based dequantization kernel (`__dequantize_mxfp4_weight`) that replaced the Python loop with an optimized GPU kernel:
+
+<details>
+<summary>implementation</summary>
+
 ```python
     def __dequantize_mxfp4_weight(
         self,
@@ -131,6 +135,8 @@ First, we implemented a TIR-based dequantization kernel (`__dequantize_mxfp4_wei
 
         return out.reshape(*prefix_shape, 2 * group_size * bytes_per_block)
 ```
+
+</details>
 
 We obtain improved performance compared to Python-based dequantization, but not that sufficient.
 There is still a bottleneck; the dequantized tensor is written to global memory and then read again by the subsequent `matmul` operation.
