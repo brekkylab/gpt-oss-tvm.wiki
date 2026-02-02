@@ -59,12 +59,12 @@ In the current TVM implementation, sliding window attention is supported for `Cr
 
 Naively applying a sliding window can lead to incorrect behavior, as previously presented context tokens may be unintentionally excluded. For this reason, models typically adopted sliding window sizes that were relatively large—often comparable to the full context window size. In addition, prefill inputs (e.g., user prompts or tool call outputs) were generally not expected to be long enough to exceed the sliding window boundary. As a result, we guess that the absence of sliding window handling in `SelfAttention` was rarely an issue in practice.
 
-However, with the methodology to mix-use sliding window applied layers and dense layers, as in gpt-oss, the sliding window issue was significantly alleviated, leading to a change to a smaller sliding window size. At the same time, recent agent-centric LLM use cases can easily produce long prefill sequences that exceed the sliding window size. Under these conditions, applying sliding window constraints to `SelfAttention` becomes necessary to ensure correct attention behavior.
+However, with the methodology of mixing sliding window layers and dense layers (as in gpt-oss), the sliding window issue was significantly alleviated, allowing for smaller sliding window size. At the same time, recent agent-centric LLM use cases can easily produce long prefill sequences that exceed the sliding window size. Under these conditions, applying sliding window constraints to `SelfAttention` becomes necessary to ensure correct attention behavior.
 
 ### Hard-coded values in Per-layer SWA
-In addition, the per-layer sliding window logic in TVM relies on hard-coded values that were introduced when Gemma 3 was the primary target model.
+In addition, the per-layer sliding window logic in TVM relies on hard-coded values tailored for Gemma 3, which was the primary target model at the time.
 
-These fixed constants limit the applicability of other models with different configurations.
+These model-specific constants limit portability to other models with different configurations.
 
 ## Our improvement
 Addressing these limitations required modifications to TVM itself.
