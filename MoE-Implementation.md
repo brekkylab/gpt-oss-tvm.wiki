@@ -12,7 +12,7 @@ gpt-oss-20b | 24 | 21B | 3.6B | 32 | 4 | 128k
 Reference: [Introducing gpt-oss](https://openai.com/index/introducing-gpt-oss/) ([OpenAI News - Product](https://openai.com/news/product-releases/))
 
 ## TIR-based MoE Einsum
-MoE einsum uses the fused MXFP4 dequantization described in [MXFP4 Quantization](#tir-mxfp4). Expert routing indices and weights are passed to the kernel, which performs dequantization and accumulation in a single pass.
+MoE einsum uses the fused MXFP4 dequantization described in [MXFP4 Quantization](#TIR-MXFP4). Expert routing indices and weights are passed to the kernel, which performs dequantization and accumulation in a single pass.
 
 ## Gating Network Implementation
 Gating logic follows the same behavior as MLC-LLM's implementation. Expert outputs are weighted and summed using a local buffer for accumulation.
