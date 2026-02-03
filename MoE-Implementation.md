@@ -12,26 +12,53 @@ gpt-oss-20b | 24 | 21B | 3.6B | 32 | 4 | 128k
 Reference: [Introducing gpt-oss](https://openai.com/index/introducing-gpt-oss/) ([OpenAI News - Product](https://openai.com/news/product-releases/))
 
 ## TIR-based MoE
-During early implementation, we encountered `buf != nil is False` errors due to memory limitations. This led us to implement custom TIR kernels for MoE operations instead of relying on high-level operators (`nn.op.take` and `relax.op.einsum`).
+During early implementation, we encountered `buf != nil is False` errors due to memory limitations.  
+This led us to implement custom TIR kernels for MoE operations instead of relying on high-level operators (`nn.op.take` and `relax.op.einsum`).
+
+Here, we don't gather the tokens routed to each expert, but directly perform computations similar to those of high-level operators in _**gpt-oss**_.  
+This is because we prioritized homogeneity from the _**gpt-oss**_ reference. (c.f. [[Design Philosophy]])
+
+#### How to read the code
+1. Check `T.grid(...)` → outer loop dimensions (output shape)
+2. Find `T.serial(...)` → inner loop (reduction axis)
+3. Look at `sum_buffer[0] += ...` → core computation
 
 ### Matrix Multiplication between input and expert parameters
 
-`run_einsum` Performs per-expert matrix multiplication between input tensor and expert parameters.
+`run_einsum` performs matrix multiplication between input tensor and the selected expert parameters.
 
-- Input: `(seq_len, in_features)` or `(seq_len, experts_per_token, in_features)`
-- Output: `(seq_len, experts_per_token, out_features)`
+#### Corresponding PyTorch operations
+
+1. [MLP #1](https://github.com/openai/gpt-oss/blob/599476783c6f88508dab8577808b5ead5cbee8d2/gpt_oss/torch/model.py#L319)
+    ```python
+    # MLP #1
+    t = torch.einsum("beck,bk->bec", mlp1_weight, t) + mlp1_bias
+    ```
+2. [MLP #2](https://github.com/openai/gpt-oss/blob/599476783c6f88508dab8577808b5ead5cbee8d2/gpt_oss/torch/model.py#L325)
+    ```python
+    # MLP #2
+    t = torch.einsum("beck,bek->bec", mlp2_weight, t) + mlp2_bias
+    ```
+
+#### Implementation
+- Input shapes:
+  - `input_tensor`: `(seq_len, in_features)` or `(seq_len, experts_per_token, in_features)`
+  - `export_indices`: `(seq_len, experts_per_token)`
+  - `weight_tensor`: `(num_all_experts, out_features, in_features)`
+  - `bias_tensor`: `(num_all_experts, out_features)`
+- Output shape: `(seq_len, experts_per_token, out_features)`
 - Operation: For each selected expert, computes `sum(input * weight)` over `in_features`
 
 <details>
-<summary>Implementation</summary>
+<summary>Code</summary>
 
 ```python
     @staticmethod
     def _run_einsum(
-            input_tensor: Tensor,
-            expert_indices: Tensor,
-            weight_tensor: Tensor,
-            bias_tensor: Tensor
+        input_tensor: Tensor,
+        expert_indices: Tensor,
+        weight_tensor: Tensor,
+        bias_tensor: Tensor
     ) -> Tensor:
         threads_per_block = 256
 
@@ -45,16 +72,16 @@ During early implementation, we encountered `buf != nil is False` errors due to 
         input_is_3d = len(input_shape) == 3
         dtype = input_tensor.dtype
 
-        _, experts_per_token = expert_indices.shape  # (seq_len, 4)
+        _, experts_per_token = expert_indices.shape  # (seq_len, experts_per_token)
         num_all_experts, out_features, _ = weight_tensor.shape  # (32, 5760, 2880) | (32, 2880, 2880)
 
         @T.prim_func(private=True)
         def _einsum_matrix(
-                x_handle: T.handle,
-                e_indices: T.Buffer((seq_len, experts_per_token), "int32"),
-                weight: T.Buffer((num_all_experts, out_features, in_features), dtype),
-                bias: T.Buffer((num_all_experts, out_features), dtype),
-                out_handle: T.handle
+            x_handle: T.handle,
+            e_indices: T.Buffer((seq_len, experts_per_token), "int32"),
+            weight: T.Buffer((num_all_experts, out_features, in_features), dtype),
+            bias: T.Buffer((num_all_experts, out_features), dtype),
+            out_handle: T.handle
         ):
             T.func_attr({"op_pattern": 4, "tir.noalias": True})
             x = T.match_buffer(x_handle, input_shape, dtype)
@@ -105,27 +132,38 @@ MoE einsum with the fused MXFP4 dequantization is described in [here](TIR-MXFP4#
 
 `run_gating` aggregates outputs from multiple experts using `expert_weights` (routing scores from gating network).
 
-- Input: `(seq_len, experts_per_token, out_features)` + `expert_weights`
-- Output: `(seq_len, out_features)`
+#### Corresponding PyTorch operations
+
+1. [Weighted sum of experts](https://github.com/openai/gpt-oss/blob/599476783c6f88508dab8577808b5ead5cbee8d2/gpt_oss/torch/model.py#L333)
+    ```python
+    # Weighted sum of experts
+    t = torch.einsum("bec,be->bc", t, expert_weights)
+    ```
+
+#### Implementation
+- Input shapes:
+  - `input_tensor`: `(seq_len, experts_per_token, out_features)`
+  - `expert_weights`: `(seq_len, experts_per_token)`
+- Output shape: `(seq_len, out_features)`
 - Operation: Computes `sum(expert_output * expert_weights)` over `experts_per_token`
 
 <details>
-<summary>Implementation</summary>
+<summary>Code</summary>
 
 ```python
     @staticmethod
     def _run_gating(
-            input_tensor: Tensor,
-            expert_weights: Tensor,
+        input_tensor: Tensor,
+        expert_weights: Tensor,
     ):
         seq_len, experts_per_token, out_features = input_tensor.shape
         dtype = "bfloat16"
 
         @T.prim_func(private=True)
         def _apply_gate(
-                x_handle: T.handle,
-                e_weights: T.Buffer((seq_len, experts_per_token), dtype),
-                out_handle: T.handle
+            x_handle: T.handle,
+            e_weights: T.Buffer((seq_len, experts_per_token), dtype),
+            out_handle: T.handle
         ):
             T.func_attr({"op_pattern": 4, "tir.noalias": True})
             x = T.match_buffer(x_handle, (seq_len, experts_per_token, out_features), "float32")
@@ -173,12 +211,6 @@ Both functions share a similar TIR structure but differ in their reduction axis:
 | **Accumulator init** | `bias[e_idx, out_idx]` | `0.0` |
 | **Core operation** | `input × weight[e_idx, out_idx, in_idx]` | `input × expert_weights[seq_idx, expert_rank]` |
 | **Output shape** | `(seq, experts_per_token, out_features)` | `(seq, out_features)` |
-
-#### How to read the code
-1. Check `T.grid(...)` → outer loop dimensions (output shape)
-2. Find `T.serial(...)` → inner loop (reduction axis)
-3. Look at `sum_buffer[0] += ...` → core computation
-
 
 ## Comparison with Standard TVM Approaches
 
