@@ -65,7 +65,11 @@ Furthermore, we can derive some useful form of the scale for implementation:
 $$
 \begin{aligned}
 \frac{\displaystyle\sum_{i}{\exp(a_i)}}{\displaystyle\sum_{i}{\exp(a_i)} + \exp{(s)}} &= \frac{1}{ 1 + \frac{\exp(s)}{\displaystyle\sum_{i}{\exp(a_i)}} } \\
+\\
+\\
+\\
 &= \frac{1}{ 1 + \exp{ \left( \log(\exp(s)) - \log({\displaystyle\sum_{i}{\exp(a_i)}}) \right) } } \\
+\\
 &= \text{sigmoid} \left( \log({\displaystyle\sum_{i}{\exp(a_i)}}) - \log(\exp(s)) \right)  \\
 \end{aligned}
 $$
