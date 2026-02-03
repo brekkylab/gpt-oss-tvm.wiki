@@ -30,12 +30,12 @@ For proper memory efficiency, weights should:
 1. Remain in quantized (4-bit) form in memory
 2. Be dequantized 'on-the-fly' just before computation
 
-#### Our Approach
+#### Our primary implementation
 
 First, we implemented a TIR-based dequantization kernel (`__dequantize_mxfp4_weight`) that replaced the Python loop with an optimized GPU kernel:
 
 <details>
-<summary>implementation</summary>
+<summary>Code</summary>
 
 ```python
     def __dequantize_mxfp4_weight(
