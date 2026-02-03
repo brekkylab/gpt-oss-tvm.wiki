@@ -173,7 +173,7 @@ def _einsum_fused(x_handle, e_indices, blocks, scales, bias, lut_buf, out_handle
             out[seq_idx, expert_rank, out_idx] = sum_buffer[0]
 ```
 
-With this, we keep weights in MXFP4 format in global memory and perform dequantization at the register level during computation, eliminating intermediate BF16 tensors and reducing global memory bandwidth usage.
+With this, weights remain in MXFP4 format in global memory and are dequantized on-the-fly during computation, eliminating intermediate BF16 tensors and reducing global memory bandwidth.
 
 
 #### Comparison
@@ -182,4 +182,4 @@ With this, we keep weights in MXFP4 format in global memory and perform dequanti
 |-------|----------------|--------------|-------------|
 | PyTorch original | `_get_mxfp4_tensor` | Dequantized to BF16 at load time → stored in memory | No memory savings from quantization |
 | TIR Dequantize | `__dequantize_mxfp4_weight` | Separate TIR op → writes to global memory | Faster than Python, still have overhead |
-| Fused Einsum | `run_einsum` with on-the-fly dequant | Quantized in memory, dequantized in registers | Memory efficient + faster |
+| Fused Einsum | `run_einsum` with on-the-fly dequant | Quantized in memory, dequantized on-the-fly during computation; no intermediate BF16 materialization | Memory efficient + faster |
