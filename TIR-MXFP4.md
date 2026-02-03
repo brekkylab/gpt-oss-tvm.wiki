@@ -178,7 +178,7 @@ With this, we keep weights in MXFP4 format in global memory and perform dequanti
 
 #### Comparison
 
-| Stage | Implementation | Memory State | Performance |
+| Approach | Implementation | Memory State | Performance |
 |-------|----------------|--------------|-------------|
 | PyTorch original | `_get_mxfp4_tensor` | Dequantized to BF16 at load time → stored in memory | No memory savings from quantization |
 | TIR Dequantize | `__dequantize_mxfp4_weight` | Separate TIR op → writes to global memory | Faster than Python, still have overhead |
