@@ -55,8 +55,8 @@ This project has developed several novel approaches to bridge the gap between _*
 *   **Applying Attention Sink:** A mathematically equivalent workaround using LogSumExp (LSE) and Sigmoid to replace unsupported attention operations.
 *   **Flexible Per-layer Sliding Window:** We expanded the scope of sliding window attention (SWA) to compute more 'correct' attention values for long user context, and made per-layer SWA applicable to _**gpt-oss**_.
 *   **TIR-level MoE Implementation:** Direct TensorIR implementations of MoE Einsum and Gating for fine-grained optimization.
-*   **YaRN RoPE Refinements:** Corrected and improved positional embedding logic aligned with the reference.
-*   **Dequantization support for `mxfp4`:** TIR-based implementation and operator fusion of `mxfp4` dequantization for efficient low-precision computation.
+*   **YaRN Refinements:** Corrected and improved positional embedding logic aligned with the reference.
+*   **Dequantization support for `MXFP4`:** TIR-based implementation and operator fusion of `MXFP4` dequantization for efficient low-precision computation.
 
 ---
 
